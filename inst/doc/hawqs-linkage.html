@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Linking OK-HAWQS/SWAT Outputs to okBATHTUB</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Linking OK-HAWQS/SWAT Outputs to
+okBATHTUB</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>OK-HAWQS/SWAT and okBATHTUB are complementary models designed to work
+together in a two-model nutrient management workflow:</p>
+<ul>
+<li><strong>OK-HAWQS/SWAT</strong> simulates watershed hydrology and
+nutrient loading — translating land management decisions into tributary
+flow, sediment, and nutrient yields at the watershed outlet</li>
+<li><strong>okBATHTUB</strong> simulates in-lake response — translating
+those tributary loads into predicted reservoir water quality</li>
+</ul>
+<p>Neither model alone spans the full management question. Together they
+answer: <em>“If we implement BMPs that reduce watershed TP export by X%,
+what will the reservoir’s chlorophyll-a and trophic state be?”</em></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(okBATHTUB)</span></code></pre></div>
+</div>
+<div id="the-two-model-workflow" class="section level2">
+<h2>The Two-Model Workflow</h2>
+<pre><code>Watershed                           Reservoir
+─────────────────────────────────── ──────────────────────────────────
+Land use / management inputs        Tributary loads from HAWQS
+        ↓                                   ↓
+   OK-HAWQS/SWAT                    ok_load() ──→ ok_hydraulics()
+        ↓                                           ↓
+Daily streamflow + loads            ok_retention() ──→ ok_inlake()
+        ↓                                               ↓
+Annual/seasonal load summaries      ok_tsi() ──→ ok_plot_response()
+        ↓                                           ↓
+  [Handoff point]              In-lake TP, Chl-a, Secchi, TSI</code></pre>
+<p>The handoff occurs at the watershed outlet / reservoir inlet.
+OK-HAWQS produces annual or seasonal mean tributary concentrations and
+flow volumes; okBATHTUB takes these as inputs.</p>
+</div>
+<div id="ok-hawqs-output-file-structure" class="section level2">
+<h2>OK-HAWQS Output File Structure</h2>
+<p>OK-HAWQS/SWAT produces output files in the <code>TxtInOut</code>
+directory. The relevant files for reservoir modelling are:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Contents</th>
+<th>okBATHTUB use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>output.rch</code></td>
+<td>Streamflow and constituent loads at each reach</td>
+<td>Inflow volume and TP/TN loads</td>
+</tr>
+<tr class="even">
+<td><code>output.sub</code></td>
+<td>Subbasin water balance</td>
+<td>Watershed area confirmation</td>
+</tr>
+<tr class="odd">
+<td><code>output.hru</code></td>
+<td>HRU-level outputs</td>
+<td>BMP scenario comparison</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>output.rch</code> file uses fixed-width format with columns
+including <code>FLOW_OUTcms</code> (flow in m³/s), <code>NO3_OUT</code>
+(nitrate), <code>ORGN_OUT</code> (organic N), <code>SOLP_OUT</code>
+(soluble P), and <code>ORGP_OUT</code> (organic P).</p>
+</div>
+<div id="reading-ok-hawqs-output" class="section level2">
+<h2>Reading OK-HAWQS Output</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Read SWAT output.rch file</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># (Adjust column positions for your SWAT version)</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>read_swat_rch <span class="ot">&lt;-</span> <span class="cf">function</span>(rch_path) {</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="co"># Read fixed-width format (requires the &#39;readr&#39; package)</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  raw <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_fwf</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    rch_path,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>    readr<span class="sc">::</span><span class="fu">fwf_cols</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>      <span class="at">rch_id    =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>      <span class="at">year      =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>      <span class="at">month     =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">12</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>      <span class="at">day       =</span> <span class="fu">c</span>(<span class="dv">13</span>, <span class="dv">16</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>      <span class="at">area_km2  =</span> <span class="fu">c</span>(<span class="dv">17</span>, <span class="dv">26</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>      <span class="at">flow_cms  =</span> <span class="fu">c</span>(<span class="dv">27</span>, <span class="dv">38</span>),   <span class="co"># FLOW_OUTcms</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>      <span class="at">no3_kgha  =</span> <span class="fu">c</span>(<span class="dv">83</span>, <span class="dv">94</span>),   <span class="co"># NO3_OUT</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>      <span class="at">orgn_kgha =</span> <span class="fu">c</span>(<span class="dv">95</span>, <span class="dv">106</span>),  <span class="co"># ORGN_OUT</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>      <span class="at">solp_kgha =</span> <span class="fu">c</span>(<span class="dv">107</span>, <span class="dv">118</span>), <span class="co"># SOLP_OUT</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>      <span class="at">orgp_kgha =</span> <span class="fu">c</span>(<span class="dv">119</span>, <span class="dv">130</span>)  <span class="co"># ORGP_OUT</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>    ),</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>    <span class="at">skip =</span> <span class="dv">9</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>    <span class="at">col_types =</span> <span class="st">&quot;iiiiidddddd&quot;</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  )</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>  raw</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="simulated-example-604b-sensitive-water-supply-workflow" class="section level2">
+<h2>Simulated Example: 604(b) Sensitive Water Supply Workflow</h2>
+<p>This example demonstrates the analytical approach typical of
+state-level Clean Water Act Section 604(b) watershed modeling projects.
+We use simulated OK-HAWQS output representing annual TP and flow loads
+at the reservoir inlet for a hypothetical sensitive water supply
+reservoir.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Simulated OK-HAWQS annual output at reservoir inlet</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># Replace with actual output.rch data in production use</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>hawqs_annual <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">year         =</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2022</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">flow_m3yr    =</span> <span class="fu">c</span>(<span class="fl">38.2</span>, <span class="fl">52.1</span>, <span class="fl">29.4</span>, <span class="fl">44.7</span>, <span class="fl">61.3</span>, <span class="fl">35.8</span>, <span class="fl">41.9</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>                   <span class="fl">48.2</span>, <span class="fl">33.6</span>, <span class="fl">57.4</span>, <span class="fl">42.1</span>, <span class="fl">36.8</span>, <span class="fl">49.3</span>) <span class="sc">*</span> <span class="fl">1e6</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">tp_load_kgyr =</span> <span class="fu">c</span>(<span class="dv">4584</span>, <span class="dv">7314</span>, <span class="dv">2823</span>, <span class="dv">5811</span>, <span class="dv">9195</span>, <span class="dv">3938</span>, <span class="dv">5447</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>                   <span class="dv">6253</span>, <span class="dv">3427</span>, <span class="dv">8296</span>, <span class="dv">5473</span>, <span class="dv">3938</span>, <span class="dv">6657</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">tn_load_kgyr =</span> <span class="fu">c</span>(<span class="dv">69120</span>, <span class="dv">98990</span>, <span class="dv">47100</span>, <span class="dv">84780</span>, <span class="dv">127280</span>, <span class="dv">57890</span>, <span class="dv">79860</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>                   <span class="dv">91580</span>, <span class="dv">53420</span>, <span class="dv">114800</span>, <span class="dv">80020</span>, <span class="dv">58920</span>, <span class="dv">95280</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co"># Compute flow-weighted mean concentrations</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co"># Concentration (µg/L) = load (kg/yr) / volume (m³/yr) * 1e6</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>hawqs_annual<span class="sc">$</span>tp_conc_ugl <span class="ot">&lt;-</span> hawqs_annual<span class="sc">$</span>tp_load_kgyr <span class="sc">/</span> hawqs_annual<span class="sc">$</span>flow_m3yr <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>hawqs_annual<span class="sc">$</span>tn_conc_ugl <span class="ot">&lt;-</span> hawqs_annual<span class="sc">$</span>tn_load_kgyr <span class="sc">/</span> hawqs_annual<span class="sc">$</span>flow_m3yr <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;--- OK-HAWQS Annual Load Summary ---</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; --- OK-HAWQS Annual Load Summary ---</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Mean annual flow:    %.1f million m³/yr</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>            <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>flow_m3yr) <span class="sc">/</span> <span class="fl">1e6</span>))</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; Mean annual flow:    43.9 million m³/yr</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Mean annual TP load: %.0f kg/yr</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>            <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_load_kgyr)))</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; Mean annual TP load: 5627 kg/yr</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;FWM TP conc:         %.1f µg/L</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>            <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_conc_ugl)))</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; FWM TP conc:         125.0 µg/L</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;FWM TN conc:         %.1f µg/L</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>            <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_conc_ugl)))</span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt; FWM TN conc:         1825.5 µg/L</span></span></code></pre></div>
+</div>
+<div id="converting-hawqs-loads-to-okbathtub-inputs" class="section level2">
+<h2>Converting HAWQS Loads to okBATHTUB Inputs</h2>
+<p>The key conversion is from HAWQS load (kg/yr) and flow (m³/yr) to
+okBATHTUB inflow concentration (µg/L):</p>
+<p><span class="math display">\[C_{inflow} (\mu g/L) = \frac{L (kg/yr)
+\times 10^6}{Q (m^3/yr)}\]</span></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Use long-term mean conditions for steady-state BATHTUB</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>mean_flow_m3yr <span class="ot">&lt;-</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>flow_m3yr)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>mean_tp_ugl    <span class="ot">&lt;-</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_conc_ugl)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>mean_tn_ugl    <span class="ot">&lt;-</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_conc_ugl)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;BATHTUB inputs:</span><span class="sc">\n</span><span class="st">&quot;</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; BATHTUB inputs:</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Inflow volume: %.2f million m³/yr</span><span class="sc">\n</span><span class="st">&quot;</span>, mean_flow_m3yr <span class="sc">/</span> <span class="fl">1e6</span>))</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   Inflow volume: 43.91 million m³/yr</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  TP inflow:     %.1f µg/L</span><span class="sc">\n</span><span class="st">&quot;</span>, mean_tp_ugl))</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;   TP inflow:     125.0 µg/L</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  TN inflow:     %.1f µg/L</span><span class="sc">\n</span><span class="st">&quot;</span>, mean_tn_ugl))</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;   TN inflow:     1825.5 µg/L</span></span></code></pre></div>
+</div>
+<div id="baseline-bathtub-run" class="section level2">
+<h2>Baseline BATHTUB Run</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Reservoir morphometry: a representative Cross Timbers reservoir</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co"># surface_area_ha = 890, mean_depth_m = 4.2 (hardcoded for reproducibility)</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">ok_load</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">inflow_m3yr   =</span> mean_flow_m3yr,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    <span class="at">tp_inflow_ugl =</span> mean_tp_ugl,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>    <span class="at">tn_inflow_ugl =</span> mean_tn_ugl,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    <span class="at">coefficients  =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="at">ecoregion     =</span> <span class="st">&quot;Cross Timbers&quot;</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    <span class="at">segment_label =</span> <span class="st">&quot;baseline&quot;</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="fu">ok_hydraulics</span>(</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    <span class="at">surface_area_ha =</span> <span class="dv">890</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="at">mean_depth_m    =</span> <span class="fl">4.2</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  )</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>result_baseline <span class="ot">&lt;-</span> baseline <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  <span class="fu">ok_retention</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>  <span class="fu">ok_inlake</span>()    <span class="sc">|&gt;</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  <span class="fu">ok_tsi</span>()</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="fu">summary</span>(result_baseline)</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt;   okBATHTUB Water Quality Summary</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt;   Segment      : baseline</span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt;   Coefficients : oklahoma</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt;   Ecoregion    : Cross Timbers</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt;   Pipeline     : tsi</span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt;   -- Hydraulics --</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt;   Inflow           : 4.391e+07 m3/yr</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt;   Surface area     : 890.0 ha</span></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt;   Mean depth       : 4.20 m</span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt;   Residence time   : 0.851 yr</span></span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt;   Areal water load : 4.93 m/yr</span></span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt;   -- Nutrient Retention --</span></span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="co">#&gt;   TP retention     : 0.639  (walker_model1)</span></span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a><span class="co">#&gt;   TN retention     : 0.557  (walker_model1)</span></span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a><span class="co">#&gt;   -- In-Lake Predictions --</span></span>
+<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a><span class="co">#&gt;   TP               : 45.2 ug/L</span></span>
+<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a><span class="co">#&gt;   TN               : 808.2 ug/L</span></span>
+<span id="cb6-46"><a href="#cb6-46" tabindex="-1"></a><span class="co">#&gt;   Chlorophyll-a    : 20.11 ug/L</span></span>
+<span id="cb6-47"><a href="#cb6-47" tabindex="-1"></a><span class="co">#&gt;   Secchi depth     : 0.56 m</span></span>
+<span id="cb6-48"><a href="#cb6-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-49"><a href="#cb6-49" tabindex="-1"></a><span class="co">#&gt;   -- Carlson Trophic State Index --</span></span>
+<span id="cb6-50"><a href="#cb6-50" tabindex="-1"></a><span class="co">#&gt;   TSI(TP)          : 59.1</span></span>
+<span id="cb6-51"><a href="#cb6-51" tabindex="-1"></a><span class="co">#&gt;   TSI(Chl-a)       : 60.0</span></span>
+<span id="cb6-52"><a href="#cb6-52" tabindex="-1"></a><span class="co">#&gt;   TSI(Secchi)      : 68.3</span></span>
+<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a><span class="co">#&gt;   TSI(mean)        : 62.5  (n = 3 components)</span></span>
+<span id="cb6-54"><a href="#cb6-54" tabindex="-1"></a><span class="co">#&gt;   Trophic state    : Eutrophic</span></span>
+<span id="cb6-55"><a href="#cb6-55" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-56"><a href="#cb6-56" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span></code></pre></div>
+</div>
+<div id="bmp-scenario-analysis" class="section level2">
+<h2>BMP Scenario Analysis</h2>
+<p>OK-HAWQS/SWAT is designed to simulate the effect of conservation
+practices (cover crops, reduced tillage, buffer strips, wetland
+restoration) on watershed loading. Each HAWQS scenario produces a
+modified load — which feeds directly into okBATHTUB.</p>
+<p>Here we demonstrate using simulated HAWQS BMP scenario outputs:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Simulated HAWQS BMP scenario outputs</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co"># Each represents a different watershed management alternative</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>hawqs_scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>    <span class="at">label        =</span> <span class="st">&quot;Baseline (current conditions)&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>    <span class="at">flow_m3yr    =</span> mean_flow_m3yr,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>    <span class="at">tp_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_load_kgyr),</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    <span class="at">tn_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_load_kgyr)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  ),</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>    <span class="at">label        =</span> <span class="st">&quot;10% cropland cover crops&quot;</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>    <span class="at">flow_m3yr    =</span> mean_flow_m3yr <span class="sc">*</span> <span class="fl">0.97</span>,     <span class="co"># slight flow reduction</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>    <span class="at">tp_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_load_kgyr) <span class="sc">*</span> <span class="fl">0.88</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>    <span class="at">tn_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_load_kgyr) <span class="sc">*</span> <span class="fl">0.92</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  ),</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>    <span class="at">label        =</span> <span class="st">&quot;30% cropland cover crops + buffer strips&quot;</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>    <span class="at">flow_m3yr    =</span> mean_flow_m3yr <span class="sc">*</span> <span class="fl">0.94</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    <span class="at">tp_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_load_kgyr) <span class="sc">*</span> <span class="fl">0.72</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    <span class="at">tn_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_load_kgyr) <span class="sc">*</span> <span class="fl">0.78</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  ),</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>    <span class="at">label        =</span> <span class="st">&quot;Full BMP suite (TMDL alternative)&quot;</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>    <span class="at">flow_m3yr    =</span> mean_flow_m3yr <span class="sc">*</span> <span class="fl">0.91</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    <span class="at">tp_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tp_load_kgyr) <span class="sc">*</span> <span class="fl">0.55</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>    <span class="at">tn_load_kgyr =</span> <span class="fu">mean</span>(hawqs_annual<span class="sc">$</span>tn_load_kgyr) <span class="sc">*</span> <span class="fl">0.62</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>  )</span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>)</span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co"># Convert each HAWQS scenario to okBATHTUB concentrations and run pipeline</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>scenario_results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(hawqs_scenarios, <span class="cf">function</span>(sc) {</span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  tp_ugl <span class="ot">&lt;-</span> sc<span class="sc">$</span>tp_load_kgyr <span class="sc">/</span> sc<span class="sc">$</span>flow_m3yr <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>  tn_ugl <span class="ot">&lt;-</span> sc<span class="sc">$</span>tn_load_kgyr <span class="sc">/</span> sc<span class="sc">$</span>flow_m3yr <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">ok_load</span>(</span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>      <span class="at">inflow_m3yr   =</span> sc<span class="sc">$</span>flow_m3yr,</span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a>      <span class="at">tp_inflow_ugl =</span> tp_ugl,</span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a>      <span class="at">tn_inflow_ugl =</span> tn_ugl,</span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a>      <span class="at">coefficients  =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>      <span class="at">ecoregion     =</span> <span class="st">&quot;Cross Timbers&quot;</span></span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a>    <span class="fu">ok_hydraulics</span>(</span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>      <span class="at">surface_area_ha =</span> <span class="dv">890</span>,</span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a>      <span class="at">mean_depth_m    =</span> <span class="fl">4.2</span></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a>    <span class="fu">ok_retention</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a>    <span class="fu">ok_inlake</span>()    <span class="sc">|&gt;</span></span>
+<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a>    <span class="fu">ok_tsi</span>()</span>
+<span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a>    <span class="at">scenario         =</span> sc<span class="sc">$</span>label,</span>
+<span id="cb7-52"><a href="#cb7-52" tabindex="-1"></a>    <span class="at">tp_inflow_ugl    =</span> <span class="fu">round</span>(tp_ugl, <span class="dv">1</span>),</span>
+<span id="cb7-53"><a href="#cb7-53" tabindex="-1"></a>    <span class="at">tp_reduction_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> tp_ugl <span class="sc">/</span> mean_tp_ugl), <span class="dv">1</span>),</span>
+<span id="cb7-54"><a href="#cb7-54" tabindex="-1"></a>    <span class="at">tp_inlake_ugl    =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>tp_inlake_ugl, <span class="dv">1</span>),</span>
+<span id="cb7-55"><a href="#cb7-55" tabindex="-1"></a>    <span class="at">chla_ugl         =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>chla_ugl,      <span class="dv">2</span>),</span>
+<span id="cb7-56"><a href="#cb7-56" tabindex="-1"></a>    <span class="at">secchi_m         =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>secchi_m,      <span class="dv">2</span>),</span>
+<span id="cb7-57"><a href="#cb7-57" tabindex="-1"></a>    <span class="at">tsi_mean         =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>tsi_mean,      <span class="dv">1</span>),</span>
+<span id="cb7-58"><a href="#cb7-58" tabindex="-1"></a>    <span class="at">trophic_state    =</span> r<span class="sc">$</span>data<span class="sc">$</span>trophic_state,</span>
+<span id="cb7-59"><a href="#cb7-59" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb7-60"><a href="#cb7-60" tabindex="-1"></a>  )</span>
+<span id="cb7-61"><a href="#cb7-61" tabindex="-1"></a>})</span>
+<span id="cb7-62"><a href="#cb7-62" tabindex="-1"></a></span>
+<span id="cb7-63"><a href="#cb7-63" tabindex="-1"></a>scenario_df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, scenario_results)</span>
+<span id="cb7-64"><a href="#cb7-64" tabindex="-1"></a><span class="fu">print</span>(scenario_df)</span>
+<span id="cb7-65"><a href="#cb7-65" tabindex="-1"></a><span class="co">#&gt;                                   scenario tp_inflow_ugl tp_reduction_pct</span></span>
+<span id="cb7-66"><a href="#cb7-66" tabindex="-1"></a><span class="co">#&gt; 1            Baseline (current conditions)         128.2             -2.6</span></span>
+<span id="cb7-67"><a href="#cb7-67" tabindex="-1"></a><span class="co">#&gt; 2                 10% cropland cover crops         116.3              7.0</span></span>
+<span id="cb7-68"><a href="#cb7-68" tabindex="-1"></a><span class="co">#&gt; 3 30% cropland cover crops + buffer strips          98.2             21.5</span></span>
+<span id="cb7-69"><a href="#cb7-69" tabindex="-1"></a><span class="co">#&gt; 4        Full BMP suite (TMDL alternative)          77.5             38.0</span></span>
+<span id="cb7-70"><a href="#cb7-70" tabindex="-1"></a><span class="co">#&gt;   tp_inlake_ugl chla_ugl secchi_m tsi_mean trophic_state</span></span>
+<span id="cb7-71"><a href="#cb7-71" tabindex="-1"></a><span class="co">#&gt; 1          45.8    20.30     0.56     62.6     Eutrophic</span></span>
+<span id="cb7-72"><a href="#cb7-72" tabindex="-1"></a><span class="co">#&gt; 2          43.1    19.53     0.57     62.1     Eutrophic</span></span>
+<span id="cb7-73"><a href="#cb7-73" tabindex="-1"></a><span class="co">#&gt; 3          38.7    18.27     0.59     61.2     Eutrophic</span></span>
+<span id="cb7-74"><a href="#cb7-74" tabindex="-1"></a><span class="co">#&gt; 4          33.2    16.64     0.62     59.9     Eutrophic</span></span></code></pre></div>
+</div>
+<div id="interannual-variability-analysis" class="section level2">
+<h2>Interannual Variability Analysis</h2>
+<p>Oklahoma’s flood-dominated hydrology means that annual TP loading
+varies substantially between wet and dry years. A robust BATHTUB
+analysis should bracket this variability rather than relying on a single
+mean year:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Run BATHTUB for each year in the HAWQS record</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>annual_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(hawqs_annual)), <span class="cf">function</span>(i) {</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  yr   <span class="ot">&lt;-</span> hawqs_annual[i, ]</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  tp_ugl <span class="ot">&lt;-</span> yr<span class="sc">$</span>tp_conc_ugl</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  tn_ugl <span class="ot">&lt;-</span> yr<span class="sc">$</span>tn_conc_ugl</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">ok_load</span>(</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>      <span class="at">inflow_m3yr   =</span> yr<span class="sc">$</span>flow_m3yr,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>      <span class="at">tp_inflow_ugl =</span> tp_ugl,</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>      <span class="at">tn_inflow_ugl =</span> tn_ugl,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>      <span class="at">coefficients  =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>      <span class="at">ecoregion     =</span> <span class="st">&quot;Cross Timbers&quot;</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>    <span class="fu">ok_hydraulics</span>(</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>      <span class="at">surface_area_ha =</span> <span class="dv">890</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>      <span class="at">mean_depth_m    =</span> <span class="fl">4.2</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>    <span class="fu">ok_retention</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>    <span class="fu">ok_inlake</span>()    <span class="sc">|&gt;</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>    <span class="fu">ok_tsi</span>()</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>    <span class="at">year          =</span> yr<span class="sc">$</span>year,</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>    <span class="at">flow_m3yr     =</span> yr<span class="sc">$</span>flow_m3yr <span class="sc">/</span> <span class="fl">1e6</span>,</span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>    <span class="at">tp_inflow_ugl =</span> <span class="fu">round</span>(tp_ugl, <span class="dv">1</span>),</span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>    <span class="at">tp_inlake_ugl =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>tp_inlake_ugl, <span class="dv">1</span>),</span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>    <span class="at">chla_ugl      =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>chla_ugl, <span class="dv">2</span>),</span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>    <span class="at">secchi_m      =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>secchi_m, <span class="dv">2</span>),</span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>    <span class="at">tsi_mean      =</span> <span class="fu">round</span>(r<span class="sc">$</span>data<span class="sc">$</span>tsi_mean, <span class="dv">1</span>),</span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>    <span class="at">trophic_state =</span> r<span class="sc">$</span>data<span class="sc">$</span>trophic_state</span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>  )</span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>})</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>annual_results <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, annual_list)</span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;--- Interannual Range ---</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt; --- Interannual Range ---</span></span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;TSI range:    %.1f - %.1f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a>            <span class="fu">min</span>(annual_results<span class="sc">$</span>tsi_mean), <span class="fu">max</span>(annual_results<span class="sc">$</span>tsi_mean)))</span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; TSI range:    60.3 - 63.7</span></span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Chl-a range:  %.2f - %.2f µg/L</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a>            <span class="fu">min</span>(annual_results<span class="sc">$</span>chla_ugl), <span class="fu">max</span>(annual_results<span class="sc">$</span>chla_ugl)))</span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a><span class="co">#&gt; Chl-a range:  17.17 - 22.07 µg/L</span></span>
+<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Secchi range: %.2f - %.2f m</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a>            <span class="fu">min</span>(annual_results<span class="sc">$</span>secchi_m), <span class="fu">max</span>(annual_results<span class="sc">$</span>secchi_m)))</span>
+<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a><span class="co">#&gt; Secchi range: 0.54 - 0.61 m</span></span></code></pre></div>
+</div>
+<div id="load-response-curve-with-hawqs-context" class="section level2">
+<h2>Load-Response Curve with HAWQS Context</h2>
+<p>The load-response curve places the HAWQS scenarios in the context of
+the full TP range:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">ok_plot_response</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  baseline,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">response     =</span> <span class="st">&quot;tsi&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">target_class =</span> <span class="st">&quot;mesotrophic&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">current_tp   =</span> mean_tp_ugl,</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="at">lake_name    =</span> <span class="st">&quot;Cross Timbers Reservoir -- OK-HAWQS/okBATHTUB Linkage&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="best-practices-for-hawqs-bathtub-linkage" class="section level2">
+<h2>Best Practices for HAWQS-BATHTUB Linkage</h2>
+<p><strong>Temporal averaging</strong> — BATHTUB is a steady-state
+model. Use the growing-season (May–October) mean for response variables
+and the water-year mean for loads. For interannual analysis, run BATHTUB
+separately for each year in the HAWQS record.</p>
+<p><strong>Wet vs dry year stratification</strong> — consider running
+separate BATHTUB analyses for wet-year (above median flow) and dry-year
+(below median flow) conditions from your HAWQS record to bracket
+uncertainty.</p>
+<p><strong>Load vs concentration</strong> — HAWQS produces loads
+(kg/yr). Convert to concentration (µg/L) using
+<code>C = L / Q * 1e6</code> before calling <code>ok_load()</code>.
+Verify that the resulting concentration is physically plausible for the
+watershed — very high concentrations with low flows may indicate
+numerical artefacts in the HAWQS calibration.</p>
+<p><strong>Retention sensitivity</strong> — Walker BATHTUB Model 1
+retention is sensitive to hydraulic residence time, which depends on
+inflow volume. In drought years, lower inflow → longer residence time →
+higher retention → lower in-lake TP. Check that this behaviour is
+captured when comparing wet and dry year scenarios.</p>
+<p><strong>Uncertainty propagation</strong> — both HAWQS and BATHTUB
+have calibration uncertainty. Report predictions as ranges (e.g., ± one
+standard deviation across years) rather than single values, particularly
+for regulatory applications.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Soil and Water Assessment Tool (SWAT) documentation: <a href="https://swat.tamu.edu" class="uri">https://swat.tamu.edu</a></li>
+<li>OK-HAWQS: Oklahoma application of HAWQS 2.0 (USGS/EPA national
+platform)</li>
+<li>Walker, W.W. (1996). <em>Simplified Procedures for Eutrophication
+Assessment and Prediction: User Manual</em>. U.S. Army Corps of
+Engineers, Instruction Report W-96-2.</li>
+<li>U.S. EPA Clean Water Act Section 604(b) Water Quality Management
+Planning Grant program: <a href="https://www.epa.gov/nps/water-quality-management-planning-grants" class="uri">https://www.epa.gov/nps/water-quality-management-planning-grants</a></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

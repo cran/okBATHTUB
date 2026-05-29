@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Oklahoma Reservoir Workflow</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Oklahoma Reservoir Workflow</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>This vignette demonstrates Oklahoma-focused workflows with
+okBATHTUB:</p>
+<ol style="list-style-type: decimal">
+<li>Looking up reservoir morphometry from the bundled dataset</li>
+<li>Selecting appropriate coefficient sets for different ecoregions</li>
+<li>Comparing model predictions to observed monitoring data</li>
+<li>Multi-segment reservoir modelling</li>
+<li>Load reduction scenario analysis</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(okBATHTUB)</span></code></pre></div>
+</div>
+<div id="reservoir-lookup" class="section level2">
+<h2>Reservoir lookup</h2>
+<p>The bundled <code>ok_reservoirs</code> dataset includes morphometric
+data for major Oklahoma reservoirs compiled from publicly available
+sources (USACE Tulsa District design memoranda, U.S. Bureau of
+Reclamation design data, the National Inventory of Dams, and published
+OWRB reports).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">ok_reservoir_summary</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   okBATHTUB - ok_reservoirs Coverage</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   Total lakes: 40</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   Quality A (authoritative source): 39</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   Quality B (depth estimated):      1</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;                    eco_l3_name n_lakes n_quality_a n_quality_b area_min_ha</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;                  Cross Timbers      14          14           0         440</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;                Ozark Highlands       7           7           0         440</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;                Arkansas Valley       6           5           1         212</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;  Central Oklahoma/Texas Plains       6           6           0         720</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;             Ouachita Mountains       6           6           0        1620</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;        Southwestern Tablelands       1           1           0        2090</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;  area_max_ha depth_min_m depth_max_m</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;        10570         2.4        11.5</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;        18700         3.8        11.3</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;        41280         3.4         7.0</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt;        35840         4.3        11.6</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt;         5710         4.4        15.5</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt;         2090         3.5         3.5</span></span></code></pre></div>
+<p>Look up any reservoir by name (partial or exact match):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Partial match</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">ok_reservoir</span>(<span class="st">&quot;Tenkiller&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;lake_name&quot;</span>, <span class="st">&quot;surface_area_ha&quot;</span>, <span class="st">&quot;mean_depth_m&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                              <span class="st">&quot;eco_l3_name&quot;</span>)]</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;              lake_name surface_area_ha mean_depth_m        eco_l3_name</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 4 Tenkiller Ferry Lake            5060         15.5 Ouachita Mountains</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># Filter by ecoregion</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>ct <span class="ot">&lt;-</span> <span class="fu">ok_reservoir</span>(<span class="at">ecoregion =</span> <span class="st">&quot;Cross Timbers&quot;</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="fu">nrow</span>(ct)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; [1] 14</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="fu">head</span>(ct[, <span class="fu">c</span>(<span class="st">&quot;lake_name&quot;</span>, <span class="st">&quot;surface_area_ha&quot;</span>, <span class="st">&quot;mean_depth_m&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;           lake_name surface_area_ha mean_depth_m</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 1      Arcadia Lake             716          4.6</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 5  Lake Thunderbird            2386          5.5</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 7     Keystone Lake           10570          7.7</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 11      Lake Hefner            1015          8.0</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 12  Lake Overholser             615          2.4</span></span></code></pre></div>
+</div>
+<div id="choosing-a-coefficient-set" class="section level2">
+<h2>Choosing a coefficient set</h2>
+<p>Three coefficient families are supported:</p>
+<table>
+<colgroup>
+<col width="23%" />
+<col width="35%" />
+<col width="41%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Set</th>
+<th>Retention model</th>
+<th>Chl-a / Secchi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;walker&quot;</code></td>
+<td>Walker BATHTUB Model 1</td>
+<td>Walker (1985) national</td>
+</tr>
+<tr class="even">
+<td><code>&quot;vollenweider&quot;</code></td>
+<td>Vollenweider/Larsen-Mercier</td>
+<td>Walker (1985) national</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;oklahoma&quot;</code></td>
+<td>Walker BATHTUB Model 1</td>
+<td>Oklahoma ecoregion-specific</td>
+</tr>
+</tbody>
+</table>
+<p>For Oklahoma reservoirs, <code>&quot;oklahoma&quot;</code> is generally
+preferred because the Chl-a / Secchi regressions are calibrated to
+Oklahoma data. The retention model is still Walker Model 1, which is the
+canonical default in the BATHTUB program and is calibrated to U.S. Army
+Corps of Engineers reservoir data — many Oklahoma reservoirs are Corps
+projects, so this is appropriate.</p>
+<p>If you have reason to prefer a simpler retention model (no ortho-P /
+total-P data, very rough screening, or comparison to legacy results),
+<code>&quot;vollenweider&quot;</code> is available. Be aware that this form is
+<em>not</em> calibrated to Corps of Engineers reservoir data.</p>
+</div>
+<div id="worked-example-arcadia-lake" class="section level2">
+<h2>Worked example: Arcadia Lake</h2>
+<p>Arcadia Lake is a 716 ha Cross Timbers reservoir managed by the City
+of Edmond for water supply. Suppose we have estimated tributary loads
+from a watershed model:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>arcadia <span class="ot">&lt;-</span> <span class="fu">ok_reservoir</span>(<span class="st">&quot;Arcadia Lake&quot;</span>, <span class="at">exact =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ok_load</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">inflow_m3yr   =</span> <span class="fl">45e6</span>,    <span class="co"># ~36,500 acre-feet/yr</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="at">tp_inflow_ugl =</span> <span class="dv">120</span>,     <span class="co"># flow-weighted mean TP</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="at">tn_inflow_ugl =</span> <span class="dv">1800</span>,    <span class="co"># flow-weighted mean TN</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="at">coefficients  =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="at">ecoregion     =</span> <span class="st">&quot;Cross Timbers&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="fu">ok_hydraulics</span>(</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="at">surface_area_ha =</span> arcadia<span class="sc">$</span>surface_area_ha,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="at">mean_depth_m    =</span> arcadia<span class="sc">$</span>mean_depth_m</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="fu">ok_retention</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="fu">ok_inlake</span>()    <span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="fu">ok_tsi</span>()</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="fu">summary</span>(result)</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;   okBATHTUB Water Quality Summary</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;   Segment      : main</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;   Coefficients : oklahoma</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;   Ecoregion    : Cross Timbers</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;   Pipeline     : tsi</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt;   -- Hydraulics --</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;   Inflow           : 4.500e+07 m3/yr</span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt;   Surface area     : 716.0 ha</span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;   Mean depth       : 4.60 m</span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;   Residence time   : 0.732 yr</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt;   Areal water load : 6.28 m/yr</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt;   -- Nutrient Retention --</span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt;   TP retention     : 0.636  (walker_model1)</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt;   TN retention     : 0.553  (walker_model1)</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt;   -- In-Lake Predictions --</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt;   TP               : 43.7 ug/L</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt;   TN               : 805.1 ug/L</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt;   Chlorophyll-a    : 19.71 ug/L</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt;   Secchi depth     : 0.57 m</span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="co">#&gt;   -- Carlson Trophic State Index --</span></span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a><span class="co">#&gt;   TSI(TP)          : 58.6</span></span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a><span class="co">#&gt;   TSI(Chl-a)       : 59.8</span></span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a><span class="co">#&gt;   TSI(Secchi)      : 68.1</span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a><span class="co">#&gt;   TSI(mean)        : 62.2  (n = 3 components)</span></span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a><span class="co">#&gt;   Trophic state    : Eutrophic</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span></code></pre></div>
+</div>
+<div id="comparing-to-observed-monitoring-data" class="section level2">
+<h2>Comparing to observed monitoring data</h2>
+<p>If you have observed in-lake monitoring data, use
+<code>ok_tsi_observed()</code> to compute observed TSI and compare to
+predictions:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Suppose lake monitoring data summary for Arcadia gives these</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co"># growing-season means:</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">ok_tsi_observed</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">tp_ugl   =</span> <span class="dv">56</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">chla_ugl =</span> <span class="dv">18</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">secchi_m =</span> <span class="fl">0.95</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;--- Predicted (okBATHTUB) vs Observed ---</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; --- Predicted (okBATHTUB) vs Observed ---</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;TP    : pred = %5.1f, obs = %5.1f ug/L</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>            result<span class="sc">$</span>data<span class="sc">$</span>tp_inlake_ugl, <span class="dv">56</span>))</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; TP    : pred =  43.7, obs =  56.0 ug/L</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Chl-a : pred = %5.2f, obs = %5.2f ug/L</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>            result<span class="sc">$</span>data<span class="sc">$</span>chla_ugl, <span class="dv">18</span>))</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; Chl-a : pred = 19.71, obs = 18.00 ug/L</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Secchi: pred = %5.2f, obs = %5.2f m</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>            result<span class="sc">$</span>data<span class="sc">$</span>secchi_m, <span class="fl">0.95</span>))</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; Secchi: pred =  0.57, obs =  0.95 m</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;TSI   : pred = %5.1f, obs = %5.1f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>            result<span class="sc">$</span>data<span class="sc">$</span>tsi_mean, obs<span class="sc">$</span>tsi_mean))</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; TSI   : pred =  62.2, obs =  60.6</span></span></code></pre></div>
+<p>The predicted-vs-observed comparison is the most important diagnostic
+for any empirical model. Persistent biases in one direction may indicate
+that the model coefficients need site-specific calibration: pass a
+custom named list as <code>coefficients</code> to <code>ok_load()</code>
+if you have sufficient data to fit your own.</p>
+</div>
+<div id="multi-segment-reservoir-modelling" class="section level2">
+<h2>Multi-segment reservoir modelling</h2>
+<p>Reservoirs with strong longitudinal gradients (Tenkiller, Eufaula,
+and Texoma are classic Oklahoma examples) are often best modelled as a
+series of well-mixed segments. Each segment’s outflow feeds the next
+segment’s inflow:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># A simple 3-segment Tenkiller-like reservoir</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ok_segment_chain</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">inflow_m3yr   =</span> <span class="fl">1e9</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">tp_inflow_ugl =</span> <span class="dv">110</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">tn_inflow_ugl =</span> <span class="dv">1700</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">segments =</span> <span class="fu">list</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">label =</span> <span class="st">&quot;riverine&quot;</span>,    <span class="at">surface_area_ha =</span> <span class="dv">1200</span>, <span class="at">mean_depth_m =</span> <span class="dv">4</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">label =</span> <span class="st">&quot;transition&quot;</span>,  <span class="at">surface_area_ha =</span> <span class="dv">1800</span>, <span class="at">mean_depth_m =</span> <span class="dv">9</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">label =</span> <span class="st">&quot;lacustrine&quot;</span>,  <span class="at">surface_area_ha =</span> <span class="dv">2060</span>, <span class="at">mean_depth_m =</span> <span class="dv">25</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  ),</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="at">coefficients =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="at">ecoregion    =</span> <span class="st">&quot;Ouachita Mountains&quot;</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>)</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; okBATHTUB: no ecoregion-specific Chl-a coefficients for &#39;Ouachita Mountains&#39;; using Oklahoma statewide pooled.</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; okBATHTUB: no ecoregion-specific Chl-a coefficients for &#39;Ouachita Mountains&#39;; using Oklahoma statewide pooled.</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; okBATHTUB: no ecoregion-specific Chl-a coefficients for &#39;Ouachita Mountains&#39;; using Oklahoma statewide pooled.</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="fu">ok_segment_summary</span>(result)</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt;      segment tp_inflow_ugl tp_inlake_ugl tp_retention tn_inlake_ugl  chla_ugl</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; 1   riverine     110.00000      72.75332        0.339     1341.9538 25.161363</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 2 transition      72.75332      38.98392        0.464      862.1997 16.549299</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; 3 lacustrine      38.98392      17.62827        0.548      451.2492  9.712472</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt;    secchi_m   tsi_tp tsi_chla tsi_secchi tsi_mean trophic_state hrt_yr</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; 1 0.5326092 65.96961 62.24029   69.07783 65.76258     Eutrophic  0.048</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; 2 0.6658716 56.97261 58.13023   65.85995 60.32093     Eutrophic  0.162</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; 3 0.8846128 45.52824 52.90216   61.76674 53.39905     Eutrophic  0.515</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt;   surface_area_ha mean_depth_m</span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; 1            1200            4</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; 2            1800            9</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; 3            2060           25</span></span></code></pre></div>
+<p>In-lake TP decreases moving down-reservoir as nutrients settle, which
+is the expected pattern for an unstratified-to-stratified reservoir
+gradient.</p>
+</div>
+<div id="load-reduction-scenarios" class="section level2">
+<h2>Load reduction scenarios</h2>
+<p>Use <code>ok_scenario_sweep()</code> to evaluate a range of nutrient
+load reductions and identify the reduction needed to meet a TSI
+target:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">ok_load</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>    <span class="at">inflow_m3yr   =</span> <span class="fl">45e6</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    <span class="at">tp_inflow_ugl =</span> <span class="dv">120</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>    <span class="at">coefficients  =</span> <span class="st">&quot;oklahoma&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>    <span class="at">ecoregion     =</span> <span class="st">&quot;Cross Timbers&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="fu">ok_hydraulics</span>(<span class="at">surface_area_ha =</span> <span class="dv">716</span>, <span class="at">mean_depth_m =</span> <span class="fl">4.6</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>sweep <span class="ot">&lt;-</span> <span class="fu">ok_scenario_sweep</span>(</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  baseline,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="at">max_reduction_pct =</span> <span class="dv">60</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="at">step_pct          =</span> <span class="dv">10</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>)</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co"># Print key columns</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="fu">print</span>(sweep[, <span class="fu">c</span>(<span class="st">&quot;tp_reduction_pct&quot;</span>, <span class="st">&quot;tp_inflow_ugl&quot;</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>                <span class="st">&quot;tp_inlake_ugl&quot;</span>, <span class="st">&quot;chla_ugl&quot;</span>, <span class="st">&quot;tsi_mean&quot;</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>                <span class="st">&quot;trophic_state&quot;</span>)],</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>      <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;  tp_reduction_pct tp_inflow_ugl tp_inlake_ugl chla_ugl tsi_mean trophic_state</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt;                 0           120          43.7    19.71     62.2     Eutrophic</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt;                10           108          41.0    18.94     61.7     Eutrophic</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;                20            96          38.1    18.10     61.0     Eutrophic</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt;                30            84          35.0    17.19     60.3     Eutrophic</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt;                40            72          31.7    16.18     59.5     Eutrophic</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt;                50            60          28.2    15.04     58.5     Eutrophic</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt;                60            48          24.3    13.73     57.3     Eutrophic</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Carlson, R.E. (1977). A trophic state index for lakes. <em>Limnology
+and Oceanography</em>, 22(2), 361-369.</li>
+<li>Walker, W.W. (1985). Empirical methods for predicting eutrophication
+in impoundments; Report 3, Phase III: Model refinements. Technical
+Report E-81-9, U.S. Army Engineer Waterways Experiment Station.</li>
+<li>Walker, W.W. (1996). <em>Simplified Procedures for Eutrophication
+Assessment and Prediction: User Manual</em>. Instruction Report W-96-2,
+U.S. Army Engineer Waterways Experiment Station.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
