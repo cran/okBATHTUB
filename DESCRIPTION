@@ -1,7 +1,7 @@
 Package: okBATHTUB
 Title: Empirical Reservoir Eutrophication Modelling with Oklahoma
         Calibration
-Version: 0.1.10
+Version: 0.1.11
 Authors@R: 
     person("Jordon", "Henderson",
            role  = c("aut", "cre", "cph"),
@@ -39,8 +39,8 @@ URL: https://0011235813.github.io/Oklahoma-BATHTUB/,
 BugReports: https://github.com/0011235813/Oklahoma-BATHTUB/issues
 Config/roxygen2/version: 8.0.0
 NeedsCompilation: no
-Packaged: 2026-05-23 15:22:21 UTC; 364483
+Packaged: 2026-06-24 16:32:48 UTC; 364483
 Author: Jordon Henderson [aut, cre, cph]
 Maintainer: Jordon Henderson <jordon.henderson@owrb.ok.gov>
 Repository: CRAN
-Date/Publication: 2026-05-29 11:30:02 UTC
+Date/Publication: 2026-06-24 18:50:02 UTC
